@@ -1,0 +1,8 @@
+openai
+python-dotenv
+pydantic
+mss
+pillow
+pyautogui
+pytest
+pytest-asyncio
