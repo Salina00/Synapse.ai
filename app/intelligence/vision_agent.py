@@ -73,7 +73,7 @@ class OllamaVisionAgent:
         model: str = "moondream",
         host: str = DEFAULT_OLLAMA_HOST,
         max_image_size: int = 640,
-        timeout: float = 30.0,
+        timeout: float = 90.0,
     ) -> None:
         self.model_name = model
         self.host = host.rstrip("/")
@@ -133,10 +133,9 @@ class OllamaVisionAgent:
 
         start_time = time.perf_counter()
         image_b64 = self._encode_image(image)
-        prompt = (
-            f"You are Synapse, a desktop screen assistant. "
-            f"Answer briefly in 1-3 sentences. User instruction: {instruction}"
-        )
+        # Small edge VLMs like moondream produce cleaner, faster output with direct
+        # prompts rather than verbose role-playing wrappers (which can cause repetition loops).
+        prompt = (instruction or "Describe what is visible on my screen.").strip()
 
         resp = requests.post(
             f"{self.host}/api/generate",
@@ -146,8 +145,7 @@ class OllamaVisionAgent:
                 "images": [image_b64],
                 "stream": False,
                 "options": {
-                    "num_predict": 120,
-                    "temperature": 0.2,
+                    "num_predict": 80,
                 },
             },
             timeout=self.timeout,

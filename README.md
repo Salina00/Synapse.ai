@@ -6,6 +6,10 @@ Synapse is a low-latency, local-first computer-use AI agent prototype built with
 
 ---
 
+- **Documentation:** See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design & Scogo AI challenge answers, and [BENCHMARKS.md](BENCHMARKS.md) for measured real `moondream:latest` (100% GPU), direct `open_app` (`1.5 ms`), and mock baseline results.
+
+---
+
 ## Problem Statement
 
 Naive computer-use agents run screen capture, AI inference, and action execution sequentially. When inference is slow, the agent operates on stale screenshots, misses instruction changes made mid-inference, and blocks microphone input. Furthermore, connecting raw speech recognition directly to shell execution creates serious safety risks.
@@ -189,8 +193,8 @@ The `models/` directory is excluded via `.gitignore` so large binaries are not c
 On the tested hardware (**Intel Core i7-12700H, NVIDIA RTX 3050 Laptop GPU 4 GB VRAM, 16 GB RAM, Windows**):
 
 - Local **Ollama** is installed with `llama3.1:8b` (text-only, 4.9 GB). Because it has no vision encoder and exceeds 4 GB VRAM, it cannot be used for screenshot understanding.
-- **`moondream` (~1.8B, ~1.7 GB)** is the best lightweight local vision-language model fit for 4 GB VRAM — it leaves memory headroom for the visual encoder and KV cache without heavy CPU offloading.
-- **`qwen2.5vl:3b`** is more accurate at UI text/OCR but is tight on 4 GB VRAM and may spill into system RAM depending on image size and context length.
+- **`moondream:latest` (1.2 GB, 100% GPU)** is installed and verified locally on this RTX 3050 Laptop GPU (4 GB VRAM): ~1.21 s average warm inference (`0.75–0.86 s` on short responses, ~65 s initial cold load).
+- **`qwen2.5vl:3b`** is an optional larger alternative for denser OCR, though tight on 4 GB VRAM.
 
 To enable real local visual inference without paid APIs:
 
@@ -283,7 +287,7 @@ python -m benchmarks.results --duration 6.0 --repetitions 3 --delay 1.0 --interv
 
 ## Limitations
 
-1. **No Pulled Local VLM Yet:** `moondream` has not been downloaded on this machine; default runs fall back to `MockVisionAgent`, which simulates latency only and cannot describe screen contents.
+1. **Cold Model Load Latency:** `moondream:latest` takes ~65 s to load into VRAM on the first request after idle; once warm, inference averages ~1.21 s (100% GPU, 1.2 GB). Without an installed Ollama vision model, `--backend auto` falls back explicitly to `MockVisionAgent`.
 2. **Limited Supported Actions:** Only `open calculator`, `open notepad`, and `describe what is visible on my screen` are currently enabled. General GUI clicking/typing is intentionally not executed yet (though click validation exists in `ActionValidator`).
 3. **Windows-Focused Execution:** Application launch commands (`calc.exe`, `notepad.exe`) target Windows.
 4. **Offline Speech Model Accuracy:** `vosk-model-small-en-us-0.15` is lightweight and fast offline, but sensitive to background noise and phrasing outside the allowlist/aliases.
