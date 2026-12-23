@@ -1,0 +1,173 @@
+{
+  "metadata": {
+    "timestamp": "2026-12-23 11:30:01",
+    "backend": "mock",
+    "model": "simulated-delay",
+    "is_mock": true,
+    "capture_source": "ScreenCapture (MSS primary monitor)",
+    "duration_seconds": 6.0,
+    "repetitions": 3,
+    "capture_interval": 0.1,
+    "mock_delay": 1.0
+  },
+  "sequential": {
+    "mode": "sequential",
+    "backend": "mock",
+    "model": "simulated-delay",
+    "is_mock": true,
+    "repetitions": 3,
+    "means": {
+      "total_time": 6.560812833330904,
+      "frames_captured": 6.0,
+      "frames_processed": 6.0,
+      "frames_dropped": 0.0,
+      "throughput_fps": 0.9148880779518949,
+      "average_inference": 1.0006616722093895,
+      "average_queue_delay": 1.9222368589705893e-06,
+      "average_frame_age": 1.0006947666924033,
+      "p95_inference": 1.0012628333643079
+    },
+    "stdevs": {
+      "total_time": 0.16210482102811696,
+      "frames_captured": 0.0,
+      "frames_processed": 0.0,
+      "frames_dropped": 0.0,
+      "throughput_fps": 0.022295345681133144,
+      "average_inference": 9.256873181708074e-05,
+      "average_queue_delay": 5.764909936474976e-07,
+      "average_frame_age": 0.00011229103736844838,
+      "p95_inference": 0.0002590753756589143
+    }
+  },
+  "concurrent": {
+    "mode": "concurrent",
+    "backend": "mock",
+    "model": "simulated-delay",
+    "is_mock": true,
+    "repetitions": 3,
+    "means": {
+      "total_time": 6.088242166598017,
+      "frames_captured": 33.333333333333336,
+      "frames_processed": 6.0,
+      "frames_dropped": 26.333333333333332,
+      "throughput_fps": 0.9855097919350404,
+      "average_inference": 1.0014391166882382,
+      "average_queue_delay": 0.05930496664303872,
+      "average_frame_age": 1.0615503610913746,
+      "p95_inference": 1.005287399981171
+    },
+    "stdevs": {
+      "total_time": 0.014356019564037497,
+      "frames_captured": 0.5773502691896257,
+      "frames_processed": 0.0,
+      "frames_dropped": 0.5773502691896257,
+      "throughput_fps": 0.0023269877240845384,
+      "average_inference": 0.0017748926230936547,
+      "average_queue_delay": 0.016813000073928608,
+      "average_frame_age": 0.01817188489126975,
+      "p95_inference": 0.008012541623084523
+    }
+  },
+  "raw_runs": {
+    "sequential": [
+      {
+        "mode": "sequential",
+        "backend": "mock",
+        "model": "simulated-delay",
+        "is_mock": true,
+        "total_time": 6.747473000083119,
+        "frames_captured": 6,
+        "frames_processed": 6,
+        "frames_dropped": 0,
+        "throughput_fps": 0.8892217871677425,
+        "average_inference": 1.0007357499562204,
+        "average_queue_delay": 1.800013706088066e-06,
+        "average_frame_age": 1.0008003333738695,
+        "p95_inference": 1.0013530999422073
+      },
+      {
+        "mode": "sequential",
+        "backend": "mock",
+        "model": "simulated-delay",
+        "is_mock": true,
+        "total_time": 6.479584799846634,
+        "frames_captured": 6,
+        "frames_processed": 6,
+        "frames_dropped": 0,
+        "throughput_fps": 0.9259852575958284,
+        "average_inference": 1.000557900018369,
+        "average_queue_delay": 2.5500388195117316e-06,
+        "average_frame_age": 1.0005767833984767,
+        "p95_inference": 1.0014647000934929
+      },
+      {
+        "mode": "sequential",
+        "backend": "mock",
+        "model": "simulated-delay",
+        "is_mock": true,
+        "total_time": 6.45538070006296,
+        "frames_captured": 6,
+        "frames_processed": 6,
+        "frames_dropped": 0,
+        "throughput_fps": 0.9294571890921136,
+        "average_inference": 1.000691366653579,
+        "average_queue_delay": 1.4166580513119698e-06,
+        "average_frame_age": 1.0007071833048637,
+        "p95_inference": 1.0009707000572234
+      }
+    ],
+    "concurrent": [
+      {
+        "mode": "concurrent",
+        "backend": "mock",
+        "model": "simulated-delay",
+        "is_mock": true,
+        "capture_interval": 0.1,
+        "total_time": 6.096310199936852,
+        "frames_captured": 33,
+        "frames_processed": 6,
+        "frames_dropped": 26,
+        "throughput_fps": 0.9842018865874231,
+        "average_inference": 1.0034881666845952,
+        "average_queue_delay": 0.07203821663279086,
+        "average_frame_age": 1.0764202832942829,
+        "p95_inference": 1.0145392001140863,
+        "rejected_actions": 0
+      },
+      {
+        "mode": "concurrent",
+        "backend": "mock",
+        "model": "simulated-delay",
+        "is_mock": true,
+        "capture_interval": 0.1,
+        "total_time": 6.096749099902809,
+        "frames_captured": 33,
+        "frames_processed": 6,
+        "frames_dropped": 26,
+        "throughput_fps": 0.9841310347010424,
+        "average_inference": 1.0004505000154797,
+        "average_queue_delay": 0.0656298833200708,
+        "average_frame_age": 1.0669365333548437,
+        "p95_inference": 1.0007244998123497,
+        "rejected_actions": 0
+      },
+      {
+        "mode": "concurrent",
+        "backend": "mock",
+        "model": "simulated-delay",
+        "is_mock": true,
+        "capture_interval": 0.1,
+        "total_time": 6.0716671999543905,
+        "frames_captured": 34,
+        "frames_processed": 6,
+        "frames_dropped": 27,
+        "throughput_fps": 0.9881964545166558,
+        "average_inference": 1.0003786833646398,
+        "average_queue_delay": 0.0402467999762545,
+        "average_frame_age": 1.0412942666249971,
+        "p95_inference": 1.0005985000170767,
+        "rejected_actions": 0
+      }
+    ]
+  }
+}

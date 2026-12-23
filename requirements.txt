@@ -1,8 +1,19 @@
-openai
-python-dotenv
-pydantic
-mss
-pillow
-pyautogui
-pytest
-pytest-asyncio
+# Core perception & image processing
+mss>=10.0
+pillow>=11.0
+numpy>=2.0
+
+# Offline voice input & speech recognition
+sounddevice>=0.5
+vosk>=0.3.45
+
+# Optional local Ollama HTTP client
+requests>=2.32
+
+# Dashboard
+streamlit>=1.40
+pandas>=2.2
+
+# Testing
+pytest>=8.0
+pytest-asyncio>=0.24

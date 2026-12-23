@@ -1,0 +1,30 @@
+# Virtual environments
+.venv/
+.venv-1/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Local secrets and environment
+.env
+
+# Large offline speech recognition models (download separately)
+models/
+
+# Personal desktop screenshots (do not commit)
+screenshots/
+
+# Runtime telemetry and command inbox files
+runtime/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
