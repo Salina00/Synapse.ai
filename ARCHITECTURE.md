@@ -92,7 +92,7 @@ flowchart LR
   - Offline STT: **Vosk** (`vosk-model-small-en-us-0.15`).
   - Local VLM: **Ollama `moondream:latest`** (1.2 GB allocated on GPU, 100% GPU execution on an RTX 3050 4 GB Laptop GPU) with `MockVisionAgent` as a clearly labeled fallback when no vision model is installed.
 - **Direct Command Bypass:** Deterministic allowlisted commands (`open calculator`, `open notepad`) bypass the vision model entirely and go straight through `CommandFilter -> InstructionManager -> ActionMapper -> ActionValidator -> ActionExecutor`, executing in **~1.5 ms mean latency** with zero GPU/token cost.
-- **Image Resizing:** Frames sent to `OllamaVisionAgent` are downscaled to max dimension `640 px` (JPEG quality `80`) to cut visual encoder/KV-cache VRAM and latency.
+- **Image Resizing & Persistent Connections:** Frames sent to `OllamaVisionAgent` are downscaled to max dimension `384 px` (JPEG quality `70`, matching Moondream's native vision encoder input size), sent over a persistent HTTP keep-alive `requests.Session()` with `keep_alive="10m"` and `num_predict=40`, cutting real concurrent inference latency from `1.21 s` to **`0.637 s` avg (`0.706 s` P95, `0.692 s` frame age)**.
 - **Future Optimization (Not Yet Implemented):** `app/perception/change_detector.py` is reserved for perceptual frame-diff gating so unchanged screens skip inference altogether.
 
 ---

@@ -72,13 +72,21 @@ class OllamaVisionAgent:
         self,
         model: str = "moondream",
         host: str = DEFAULT_OLLAMA_HOST,
-        max_image_size: int = 640,
+        max_image_size: int = 384,
+        jpeg_quality: int = 70,
+        num_predict: int = 40,
+        keep_alive: str = "10m",
         timeout: float = 90.0,
     ) -> None:
         self.model_name = model
         self.host = host.rstrip("/")
         self.max_image_size = max_image_size
+        self.jpeg_quality = jpeg_quality
+        self.num_predict = num_predict
+        self.keep_alive = keep_alive
         self.timeout = timeout
+        # Persistent HTTP keep-alive session avoids per-frame TCP handshake overhead.
+        self._session = requests.Session()
 
     @staticmethod
     def list_installed_models(
@@ -124,7 +132,7 @@ class OllamaVisionAgent:
             rgb = rgb.copy()
             rgb.thumbnail((self.max_image_size, self.max_image_size))
         buffer = io.BytesIO()
-        rgb.save(buffer, format="JPEG", quality=80)
+        rgb.save(buffer, format="JPEG", quality=self.jpeg_quality)
         return base64.b64encode(buffer.getvalue()).decode("utf-8")
 
     def analyze(self, image: Optional[Image.Image], instruction: str) -> Dict[str, Any]:
@@ -133,19 +141,24 @@ class OllamaVisionAgent:
 
         start_time = time.perf_counter()
         image_b64 = self._encode_image(image)
-        # Small edge VLMs like moondream produce cleaner, faster output with direct
-        # prompts rather than verbose role-playing wrappers (which can cause repetition loops).
-        prompt = (instruction or "Describe what is visible on my screen.").strip()
+        cleaned = (instruction or "").strip()
+        # Use a concise prompt for the default describe instruction to keep
+        # moondream fast (<1s warm on 4 GB VRAM) and avoid repetition loops.
+        if not cleaned or cleaned.lower().rstrip(".!?") == "describe what is visible on my screen":
+            prompt = "Briefly describe the screen in one sentence."
+        else:
+            prompt = cleaned
 
-        resp = requests.post(
+        resp = self._session.post(
             f"{self.host}/api/generate",
             json={
                 "model": self.model_name,
                 "prompt": prompt,
                 "images": [image_b64],
                 "stream": False,
+                "keep_alive": self.keep_alive,
                 "options": {
-                    "num_predict": 80,
+                    "num_predict": self.num_predict,
                 },
             },
             timeout=self.timeout,

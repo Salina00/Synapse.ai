@@ -1,29 +1,30 @@
 {
   "metadata": {
-    "timestamp": "2026-12-23 12:14:17",
+    "timestamp": "2026-12-23 12:23:23",
     "backend": "ollama",
     "model": "moondream:latest",
     "is_mock": false,
     "gpu": "RTX 3050 Laptop GPU (4 GB VRAM, 100% GPU, 1.2 GB allocated)",
+    "optimizations": "max_image_size=384, jpeg_quality=70, num_predict=40, keep_alive=10m, persistent HTTP Session, concise default prompt",
     "duration_seconds": 8.0,
     "capture_interval": 0.1,
-    "warmup_time_s": 2.5764,
-    "warmup_sample_output": "The image shows a computer screen displaying a webpage with two tabs open. One tab is titled \"Pipeline State\" and the other tab is titled \"Live Performance Metrics\". The screen also shows a chat window with a message from a user, and a screenshot of a computer screen. The overall scene suggests that the user is engaged in a conversation or discussion related to the pipeline state and performance"
+    "warmup_time_s": 2.0931,
+    "warmup_sample_output": "A computer screen displays a window with two tabs open, one with a message and the other with a website."
   },
   "sequential": {
     "mode": "sequential",
     "backend": "ollama",
     "model": "moondream:latest",
     "is_mock": false,
-    "total_time": 8.952580200042576,
-    "frames_captured": 7,
-    "frames_processed": 7,
+    "total_time": 8.21038129995577,
+    "frames_captured": 12,
+    "frames_processed": 12,
     "frames_dropped": 0,
-    "throughput_fps": 0.781897491403284,
-    "average_inference": 1.2172815286155259,
-    "average_queue_delay": 1.200009137392044e-06,
-    "average_frame_age": 1.2174374142528646,
-    "p95_inference": 1.3450800999999046
+    "throughput_fps": 1.461564275956909,
+    "average_inference": 0.6263019833325719,
+    "average_queue_delay": 1.1332837554315727e-06,
+    "average_frame_age": 0.6263293082593009,
+    "p95_inference": 0.6473333998583257
   },
   "concurrent": {
     "mode": "concurrent",
@@ -31,15 +32,15 @@
     "model": "moondream:latest",
     "is_mock": false,
     "capture_interval": 0.1,
-    "total_time": 8.539398499997333,
-    "frames_captured": 47,
-    "frames_processed": 7,
-    "frames_dropped": 39,
-    "throughput_fps": 0.8197298673907988,
-    "average_inference": 1.2104008857027762,
-    "average_queue_delay": 0.07698158573891435,
-    "average_frame_age": 1.2879290571768902,
-    "p95_inference": 1.2765562999993563,
+    "total_time": 8.367803500033915,
+    "frames_captured": 45,
+    "frames_processed": 13,
+    "frames_dropped": 31,
+    "throughput_fps": 1.553573766394886,
+    "average_inference": 0.6368807076225773,
+    "average_queue_delay": 0.05443931539328052,
+    "average_frame_age": 0.6918556462221134,
+    "p95_inference": 0.7059066998772323,
     "rejected_actions": 0
   }
 }

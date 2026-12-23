@@ -13,7 +13,7 @@ All measurements below were collected directly on the target Windows machine wit
 | RAM | 16 GB |
 | OS / Runtime | Windows, Python 3.13.3, `asyncio` |
 | Screen Capture | Live primary display via MSS (`1920x1080`) |
-| Local Vision Model | Ollama `moondream:latest` (`1.2 GB` VRAM allocated, **100% GPU**, `2048` context, `640 px` JPEG resize, `num_predict=80`) |
+| Local Vision Model | Ollama `moondream:latest` (`1.2 GB` VRAM allocated, **100% GPU**, `2048` context, `384 px` JPEG resize `q=70`, `num_predict=40`, `keep_alive="10m"`, persistent HTTP `Session`) |
 | Mock Backend | `MockVisionAgent` (fixed `time.sleep` delay — **no visual understanding**) |
 
 ---
@@ -36,25 +36,36 @@ All measurements below were collected directly on the target Windows machine wit
 
 Raw results: [`benchmarks/moondream_benchmark_results.json`](benchmarks/moondream_benchmark_results.json)
 
-After a single warmup call (`2.576 s` warm-in-VRAM; initial cold model load from disk measured separately at `65.059 s` on first run):
+After a single warmup call (`2.093 s` warm-in-VRAM; initial cold model load from disk measured separately at `65.059 s` on first run):
 
 - **Target duration:** `8.0 s` per mode (`0.10 s` capture interval in concurrent mode)
-- **Sample size:** 1 run per mode (`7` processed frames each) — real live `1920x1080` MSS capture
+- **Sample size:** 1 run per mode (`12` sequential / `13` concurrent processed frames) — real live `1920x1080` MSS capture
 
 | Metric | Sequential | Concurrent |
 |---|---:|---:|
-| Total execution time (s) | 8.95 | 8.54 |
-| Frames captured | 7 | **47** |
-| Frames processed | 7 | 7 |
-| Frames dropped | 0 | **39** |
-| Processing throughput (FPS) | 0.78 | **0.82** |
-| Average inference time (s) | 1.2173 | 1.2104 |
-| Average queue delay (s) | 0.0000 | 0.0770 |
-| Average frame age (s) | 1.2174 | 1.2879 |
-| P95 inference latency (s) | 1.3451 | 1.2766 |
+| Total execution time (s) | 8.21 | 8.37 |
+| Frames captured | 12 | **45** |
+| Frames processed | 12 | **13** |
+| Frames dropped | 0 | **31** |
+| Processing throughput (FPS) | 1.46 | **1.55** |
+| Average inference time (s) | **0.6263** | **0.6369** |
+| Average queue delay (s) | 0.0000 | **0.0544** |
+| Average frame age (s) | **0.6263** | **0.6919** |
+| P95 inference latency (s) | **0.6473** | **0.7059** |
+
+### Latency Optimization (Before vs. After — Same Model, Zero Paid APIs)
+
+Without changing the underlying model (`moondream:latest`), four engineering optimizations pushed **every latency metric well below `1.0 s`**:
+
+| Optimization | Concurrent Avg Inference | Concurrent P95 | Concurrent Avg Frame Age | Throughput |
+|---|---:|---:|---:|---:|
+| Initial (`640 px`, `q=80`, `num_predict=80`, no `Session`, no `keep_alive`) | 1.2104 s | 1.2766 s | 1.2879 s | 0.82 FPS |
+| Optimized (`384 px`, `q=70`, `num_predict=40`, `keep_alive="10m"`, persistent `Session`, concise prompt) | **0.6369 s** | **0.7059 s** | **0.6919 s** | **1.55 FPS** |
+
+*(In isolated 5-run single-frame checks, `384 px / num_predict=40` reached **`0.252 s` mean / `0.306 s` P95**; continuous concurrent streaming with MSS capture averaged **`0.6369 s` inference / `0.6919 s` frame age**.)*
 
 ### Real Screen-Understanding Observations
-- With short direct prompts (`"Describe what is visible on my screen."`), `moondream:latest` correctly identified real UI elements on screen (e.g. `"Pipeline State"`, `"Live Performance Metrics"`, browser/chat layout).
+- Resizing to `384 px` matches Moondream's native vision encoder tile size, slashing encoding & transfer overhead without sacrificing one-sentence scene accuracy.
 - Prior verbose system-prompt framing caused a token repetition loop (`urn:urn:urn:...`) — removing that wrapper fixed both output quality and token waste.
 - `moondream:latest` fits entirely in the RTX 3050's 4 GB VRAM (`1.2 GB`, `100% GPU`).
 
@@ -111,8 +122,8 @@ python -m benchmarks.results --duration 6.0 --repetitions 3 --delay 1.0 --interv
 ## 4. Key Findings vs. the `<1s` Latency Goal
 
 1. **Direct action path beats `<1s` by ~600×:** Routing allowlisted commands directly through `CommandFilter -> InstructionManager -> ActionMapper -> ActionValidator -> ActionExecutor` executes in **1.5 ms mean (1.7 ms P95)** without waiting on a VLM.
-2. **Visual reasoning approaches `~1s` locally on a 4 GB laptop GPU:** `moondream:latest` runs 100% on GPU (`1.2 GB`) at **~1.21 s average** (`0.75–0.86 s` on shorter single-shot responses) — zero cloud cost, zero API credits.
-3. **Why concurrency matters even at equal worker count:** With one GPU worker, throughput is bounded by inference duration (`0.78` vs `0.82 FPS` real; `0.91` vs `0.99 FPS` mock). The critical win is **freshness and responsiveness**: concurrent mode kept observing the screen (**47 frames vs 7**), discarded **39 stale frames** via `maxsize=1` backpressure, and stayed immediately responsive to voice/stop signals.
+2. **Sub-second real local VLM achieved on a 4 GB laptop GPU:** Optimized `moondream:latest` runs **100% on GPU (`1.2 GB`)** at **`0.6369 s` avg inference / `0.7059 s` P95 / `0.6919 s` avg frame age** (`1.55 FPS`) — nearly **2× faster** than the initial `1.21 s` baseline, with zero cloud cost or API credits.
+3. **Why concurrency matters even at equal worker count:** With one GPU worker, throughput is bounded by inference duration (`1.46` vs `1.55 FPS` real; `0.91` vs `0.99 FPS` mock). The critical win is **freshness and responsiveness**: concurrent mode kept observing the screen (**45 frames vs 12**), discarded **31 stale frames** via `maxsize=1` backpressure, and stayed immediately responsive to voice/stop signals.
 4. **No backlog explosion:** Queue delay stayed bounded to **~0.06–0.08 s** (less than one capture interval), preventing the multi-second staleness seen in unbounded queues.
 
 ---

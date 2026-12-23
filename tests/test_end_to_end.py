@@ -228,7 +228,7 @@ def test_ollama_vision_agent_analyze_mocked_http():
     fake_resp.json.return_value = {"response": "A code editor window is visible."}
     fake_resp.raise_for_status.return_value = None
 
-    with patch("app.intelligence.vision_agent.requests.post", return_value=fake_resp) as mock_post:
+    with patch("app.intelligence.vision_agent.requests.Session.post", return_value=fake_resp) as mock_post:
         agent = OllamaVisionAgent(model="moondream", host="http://127.0.0.1:11434")
         result = agent.analyze(Image.new("RGB", (1280, 720)), "describe my screen")
 
